@@ -1,0 +1,21 @@
+{
+  "name": "sirius-admin-backend",
+  "version": "1.0.0",
+  "description": "Backend для админ-панели SiriuS: реальные scrypt-хеши паролей (эквивалент Argon2id/bcrypt по классификации OWASP), сессии, 2FA (TOTP), audit-лог. Без единой внешней npm-зависимости — только встроенные модули Node.js.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "backup": "node scripts/backup.js",
+    "setup-admin": "node scripts/setup-admin.js"
+  },
+  "main": "server.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

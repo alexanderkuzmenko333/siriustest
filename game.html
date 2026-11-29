@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SiriuS — Pantheon of Light</title>
+<meta name="description" content="Pantheon of Light — браузерная игра от SiriuS." />
+<meta name="sirius-api-base" content="">
+<link rel="icon" href="assets/mark.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000000;
+    --ink:#ffffff;
+    --ink-80:rgba(255,255,255,0.8);
+    --ink-60:rgba(255,255,255,0.6);
+    --ink-50:rgba(255,255,255,0.5);
+    --ink-40:rgba(255,255,255,0.4);
+    --ink-30:rgba(255,255,255,0.3);
+    --ink-15:rgba(255,255,255,0.15);
+    --ink-08:rgba(255,255,255,0.08);
+    --star:#bfe4ff;
+    --star-dim:rgba(191,228,255,0.35);
+    --nav-h:88px;
+    --wrap:1180px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  .serif{font-family:'Instrument Serif',serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  :focus-visible{outline:2px solid var(--star);outline-offset:3px;border-radius:3px;}
+
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px;width:100%;}
+  @media (min-width:768px){ .wrap{padding:0 40px;} }
+  @media (min-width:1200px){ .wrap{padding:0 24px;} }
+
+  .liquid-glass{
+    background:rgba(255,255,255,0.035);background-blend-mode:luminosity;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:none;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,0.12), 0 10px 40px rgba(0,0,0,0.35);
+    position:relative;overflow:hidden;
+  }
+  .liquid-glass::before{
+    content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;
+    background:linear-gradient(180deg,
+      rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0) 40%,
+      rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+
+  .nav{position:sticky;top:0;z-index:50;padding:20px 24px;}
+  @media (min-width:768px){ .nav{padding:24px 40px;} }
+  .nav-pill{
+    max-width:960px;margin:0 auto;border-radius:100px;padding:12px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:0.01em;}
+  .brand img{width:24px;height:24px;object-fit:contain;}
+  .nav-right{display:flex;align-items:center;gap:8px;}
+  .back-home{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.04em;color:var(--ink-80);
+    display:flex;align-items:center;gap:8px;padding:10px;border-radius:100px;transition:background .2s ease;
+    white-space:nowrap;
+  }
+  .back-home:hover{background:rgba(255,255,255,0.08);}
+  .back-home svg{width:14px;height:14px;flex-shrink:0;}
+  .back-home span{display:none;}
+  @media (min-width:480px){
+    .back-home{padding:8px 16px;}
+    .back-home span{display:inline;}
+  }
+  .lang-toggle{
+    display:flex;align-items:center;gap:5px;padding:9px 13px;border-radius:100px;
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.04em;
+    transition:background .2s ease;
+  }
+  .lang-toggle:hover{background:rgba(255,255,255,0.08);}
+  .lang-toggle .lang-opt{color:var(--ink-40);transition:color .2s ease;}
+  .lang-toggle .lang-opt.active{color:var(--ink);}
+  .lang-toggle .lang-sep{color:var(--ink-15);}
+
+  /* ============ Переключатель языка — тумблер с ползунком ============ */
+  .lang-toggle{
+    position:relative;display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;gap:0;
+    width:80px;height:34px;padding:3px;border-radius:100px;cursor:pointer;
+  }
+  .lang-toggle .lang-sep{display:none;}
+  .lang-toggle .lang-opt{
+    position:relative;z-index:1;text-align:center;line-height:28px;
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:0.05em;
+    color:var(--ink-60);transition:color .3s ease;
+  }
+  .lang-toggle .lang-opt.active{color:#000;}
+  .lang-toggle::after{
+    content:'';position:absolute;z-index:0;top:3px;left:3px;width:calc(50% - 3px);height:28px;border-radius:100px;
+    background:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,0.35);
+    transition:transform .38s cubic-bezier(.4,0,.2,1), box-shadow .25s ease;
+  }
+  .lang-toggle[data-lang="en"]::after{transform:translateX(100%);}
+  .lang-toggle:hover::after{box-shadow:0 0 0 3px rgba(255,255,255,0.14), 0 2px 10px rgba(0,0,0,0.35);}
+
+  main{flex:1;display:flex;flex-direction:column;}
+  .game-header{padding:32px 0 28px;text-align:center;position:relative;}
+  .game-header::before{
+    content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);
+    width:520px;height:520px;max-width:90vw;
+    background:radial-gradient(circle, rgba(191,228,255,0.14) 0%, transparent 68%);
+    pointer-events:none;z-index:0;
+  }
+  .game-eyebrow{
+    position:relative;z-index:1;
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--ink-60);margin-bottom:18px;
+  }
+  .star-point{
+    width:6px;height:6px;border-radius:50%;background:var(--star);
+    box-shadow:0 0 8px 1px var(--star-dim);flex-shrink:0;
+    animation:twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(.72);}}
+  .game-title{
+    position:relative;z-index:1;
+    font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.05;letter-spacing:-0.01em;color:var(--ink-60);
+  }
+  .game-title .i{font-style:italic;color:var(--ink);}
+  .game-sub{
+    position:relative;z-index:1;margin:16px auto 0;max-width:560px;
+    font-size:14.5px;line-height:1.7;color:var(--ink-60);
+  }
+
+  .game-stage-wrap{padding:12px 0 0;}
+  .game-stage{
+    width:100%;border-radius:20px;overflow:hidden;aspect-ratio:16/9;
+    display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  #game-root{position:absolute;inset:0;width:100%;height:100%;border:none;background:#000;}
+  .game-placeholder{position:relative;z-index:1;text-align:center;padding:24px;max-width:420px;}
+  .game-placeholder svg{width:40px;height:40px;margin:0 auto 18px;color:var(--ink-30);}
+  .game-placeholder h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:22px;color:var(--ink-80);margin-bottom:10px;}
+  .game-placeholder p{font-size:13px;line-height:1.7;color:var(--ink-40);}
+  .game-placeholder code{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--star);
+    background:rgba(191,228,255,0.08);padding:2px 6px;border-radius:5px;
+  }
+
+  .band{padding:56px 0;border-top:1px solid var(--ink-08);}
+  /* Блок «Скачать на Windows»: фон по центру, обрезан сверху и снизу (cover + center).
+     Поверх — тёмный градиент: темнее слева (там фон почти белый) и в центре, где стоит текст,
+     слабее справа, чтобы логотип на картинке оставался виден. */
+  .band-dl{
+    padding:76px 0;
+    background-color:#222;
+    background-image:
+      linear-gradient(90deg, rgba(0,0,0,0.56) 0%, rgba(0,0,0,0.44) 26%, rgba(0,0,0,0.32) 50%, rgba(0,0,0,0.14) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0.16) 0%, rgba(0,0,0,0.04) 50%, rgba(0,0,0,0.16) 100%),
+      url('assets/game/windows-bg.jpg');
+    background-size:100% 100%, 100% 100%, cover;
+    background-position:center, center, center center;
+    background-repeat:no-repeat;
+  }
+  /* На средних ширинах логотип с картинки оказывался под концом заголовка: сужаем колонку текста,
+     чтобы она заканчивалась левее логотипа (на десктопе и на телефоне пересечения нет). */
+  @media (min-width:481px) and (max-width:1160px){ .band-dl .band-inner{ max-width:56%; } }
+  .band-dl .band-eyebrow{color:var(--ink-80);}
+  .band-dl .band-title{text-shadow:0 2px 22px rgba(0,0,0,0.45);}
+  .band-inner{max-width:720px;margin:0 auto;text-align:center;}
+  .band-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+    color:var(--ink-40);margin-bottom:16px;
+  }
+  .band-title{font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(1.6rem,3.4vw,2.2rem);margin-bottom:14px;}
+  .band p{font-size:14.5px;line-height:1.8;color:var(--ink-60);text-align:left;}
+  .band p + p{margin-top:14px;}
+  .band p a{color:var(--star);text-decoration:underline;text-underline-offset:3px;}
+  .band-inner.text-center p{text-align:center;}
+
+  .btn-download{
+    display:inline-flex;align-items:center;gap:10px;margin-top:22px;
+    background:var(--ink);color:#000;padding:14px 30px;border-radius:100px;
+    font-weight:600;font-size:14px;transition:transform .25s ease;
+  }
+  .btn-download:hover{transform:scale(1.04);}
+  .btn-download svg{width:16px;height:16px;}
+
+  .cardboard-photo{margin:28px 0;border-radius:18px;overflow:hidden;}
+  .cardboard-photo img{width:100%;height:auto;display:block;}
+
+  .pdf-card{
+    margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+    padding:20px 24px;border-radius:18px;text-align:left;
+  }
+  .pdf-card-label{display:flex;align-items:center;gap:14px;}
+  .pdf-card-label svg{width:30px;height:30px;color:var(--star);flex-shrink:0;}
+  .pdf-card-label b{font-family:'Instrument Serif',serif;font-weight:400;font-size:17px;display:block;}
+  .pdf-card-label span{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-40);letter-spacing:0.04em;}
+  .btn-download.small{margin-top:0;padding:11px 22px;font-size:13px;flex-shrink:0;}
+
+  footer{padding:28px 0 32px;}
+  .foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;}
+  .foot-row .mono{font-size:11.5px;color:var(--ink-30);}
+
+  /* ============ HOVER: заливка белым + инверсия символов (как у кнопок мерча) ============
+     Для кнопок с рамками (liquid-glass). Исключены: кнопки мерча, соцсети в контактах/футере
+     и ссылки меню в шапке — у них нет класса liquid-glass или они не a/button. */
+  a.liquid-glass, button.liquid-glass{
+    transition:background-color .2s ease, color .2s ease;
+  }
+  a.liquid-glass:hover, button.liquid-glass:not(.lang-toggle):hover,
+  a.liquid-glass:focus-visible, button.liquid-glass:not(.lang-toggle):focus-visible{
+    background-color:var(--ink) !important;
+    color:#000 !important;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-pill liquid-glass">
+    <a href="index.html" class="brand" aria-label="SiriuS — на главную">
+      <img src="assets/mark.png" alt="" aria-hidden="true">
+      SiriuS
+    </a>
+    <div class="nav-right">
+      <a href="index.html" class="back-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        <span data-i18n="game.backHome">На главную</span>
+      </a>
+      <button class="lang-toggle liquid-glass" id="lang-toggle" role="switch" aria-checked="false" aria-label="Переключить язык / Switch language">
+        <span class="lang-opt active" data-lang-opt="ru">RU</span><span class="lang-sep">/</span><span class="lang-opt" data-lang-opt="en">EN</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <header class="game-header">
+      <div class="game-eyebrow"><span class="star-point"></span><span data-i18n="game.eyebrow">БРАУЗЕРНАЯ ИГРА</span></div>
+      <h1 class="game-title serif" data-i18n="game.title">Играй в <span class="i">Pantheon of Light</span></h1>
+      <p class="game-sub" data-i18n="game.sub">Игра прямо в облаке — без установки. Для тех, у кого трудности с интернетом, можно скачать оффлайн версию для Windows по ссылке под самой игрой.</p>
+    </header>
+  </div>
+
+  <div class="wrap game-stage-wrap">
+    <div class="game-stage liquid-glass">
+      <!--
+        ЗДЕСЬ ПОЯВИТСЯ ИГРА. Подложка уже готова — см. game/README.md
+        рядом с этим файлом с тремя способами подключения.
+      -->
+      <div class="game-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="4"></rect><path d="M8 11v4M6 13h4"></path><circle cx="16" cy="11.5" r="1"></circle><circle cx="18.5" cy="14" r="1"></circle></svg>
+        <h2 data-i18n="game.placeholderTitle">Игра скоро здесь</h2>
+        <p data-i18n="game.placeholderText">Мы готовим запуск — загляните чуть позже.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="band band-dl">
+    <div class="wrap">
+      <div class="band-inner text-center">
+        <div class="band-eyebrow" style="justify-content:center;"><span class="star-point"></span><span data-i18n="game.dl.eyebrow">OFFLINE-ВЕРСИЯ</span></div>
+        <h2 class="band-title" data-i18n="game.dl.title">Версию игры на Windows можно получить по ссылке здесь</h2>
+        <a href="#" id="game-download-btn" data-link="gamedownload" target="_blank" rel="noopener" class="btn-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+          <span data-i18n="game.dl.button">Скачать</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="band-inner">
+        <div class="band-eyebrow" style="justify-content:center;"><span class="star-point"></span><span data-i18n="game.cb.eyebrow">VR-РЕЖИМ</span></div>
+        <h2 class="band-title" style="text-align:center;" data-i18n="game.cb.title">Пятый мир — в VR</h2>
+
+        <p data-i18n="game.cb.p1">В пятом мире Вам будет полезен этот прибор. Для тех, кто испытывает трудности с покупкой пластикового VR-шлема, вот шаблон-чертёж, с которого вы можете сделать картонный VR-шлем для своего смартфона, найдя в интернете видео, как собрать своими руками Google Cardboard Glass. Чертёж прикреплён ниже в PDF файле.</p>
+        <p data-i18n="game.cb.p2">Ссылка на программное обеспечение для VR на iOS и Android: <a href="https://arvr.google.com/cardboard/" target="_blank" rel="noopener">arvr.google.com/cardboard</a>.</p>
+        <p data-i18n="game.cb.p3">Также можно использовать VRidge для трансляции игры с компьютера на смартфон, превращая картонные очки в бюджетный аналог шлема виртуальной реальности.</p>
+
+        <div class="cardboard-photo">
+          <img src="assets/game/cardboard-glasses.jpg" alt="Google Cardboard VR-очки со смартфоном" data-i18n-alt="game.cb.photoAlt">
+        </div>
+
+        <div class="pdf-card liquid-glass">
+          <div class="pdf-card-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15h1.5a1.5 1.5 0 0 0 0-3H9v5"></path><path d="M13 12v5h1.2a2 2 0 0 0 0-5H13z"></path><path d="M17.5 12v5M17.5 14.3h1.7"></path></svg>
+            <span>
+              <b data-i18n="game.cb.pdfLabel">Шаблон-Чертёж</b>
+              <span data-i18n="game.cb.pdfMeta">PDF · Google Cardboard v1.2</span>
+            </span>
+          </div>
+          <a href="assets/game/cardboard-template.pdf" download class="btn-download small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 21h14"></path></svg>
+            <span data-i18n="game.cb.pdfButton">Скачать</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <span class="mono">© 2026 SIRIUS. Все права защищены.</span>
+    <a href="index.html" class="mono back-home" style="padding:0;background:none;">← index.html</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Тексты по умолчанию (совпадают с настройками по умолчанию в backend).
+     Если backend доступен — тексты, сохранённые в админке («Страница игры»), заменяют эти. */
+  var GP = {
+    eyebrow: { ru: 'БРАУЗЕРНАЯ ИГРА', en: 'BROWSER GAME' },
+    titleMain: { ru: 'Играй в', en: 'Play' },
+    titleAccent: { ru: 'Pantheon of Light', en: 'Pantheon of Light' },
+    sub: {
+      ru: 'Игра прямо в облаке — без установки. Для тех, у кого трудности с интернетом, можно скачать оффлайн версию для Windows по ссылке под самой игрой.',
+      en: 'Play right in the cloud — no installation needed. If you have trouble with your internet connection, you can download an offline Windows version using the link right below the game.'
+    },
+    placeholderTitle: { ru: 'Игра скоро здесь', en: 'Game coming soon' },
+    placeholderText: { ru: 'Мы готовим запуск — загляните чуть позже.', en: 'We are preparing the launch — please check back soon.' },
+    dlEyebrow: { ru: 'OFFLINE-ВЕРСИЯ', en: 'OFFLINE VERSION' },
+    dlTitle: { ru: 'Версию игры на Windows можно получить по ссылке здесь', en: 'The Windows version of the game is available via this link' },
+    dlButton: { ru: 'Скачать', en: 'Download' },
+    cbEyebrow: { ru: 'VR-РЕЖИМ', en: 'VR MODE' },
+    cbTitle: { ru: 'Пятый мир — в VR', en: 'The Fifth World — in VR' },
+    cbP1: {
+      ru: 'В пятом мире Вам будет полезен этот прибор. Для тех, кто испытывает трудности с покупкой пластикового VR-шлема, вот шаблон-чертёж, с которого вы можете сделать картонный VR-шлем для своего смартфона, найдя в интернете видео, как собрать своими руками Google Cardboard Glass. Чертёж прикреплён ниже в PDF файле.',
+      en: 'In the fifth world, you will find this device useful. If you have trouble buying a plastic VR headset, here is a blueprint template you can use to make a cardboard VR headset for your smartphone — just find a video online showing how to build Google Cardboard glasses by hand. The blueprint is attached below as a PDF file.'
+    },
+    cbP2: { ru: 'Ссылка на программное обеспечение для VR на iOS и Android:', en: 'Link to the VR software for iOS and Android:' },
+    cbP3: {
+      ru: 'Также можно использовать VRidge для трансляции игры с компьютера на смартфон, превращая картонные очки в бюджетный аналог шлема виртуальной реальности.',
+      en: 'You can also use VRidge to stream the game from your computer to your smartphone, turning cardboard glasses into a budget-friendly alternative to a virtual reality headset.'
+    },
+    cbPhotoAlt: { ru: 'Google Cardboard VR-очки со смартфоном', en: 'Google Cardboard VR glasses with a smartphone' },
+    pdfLabel: { ru: 'Шаблон-Чертёж', en: 'Blueprint Template' },
+    pdfMeta: { ru: 'PDF · Google Cardboard v1.2', en: 'PDF · Google Cardboard v1.2' },
+    pdfButton: { ru: 'Скачать', en: 'Download' },
+    cbLinkUrl: 'https://arvr.google.com/cardboard/'
+  };
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  /* Собирает словарь для data-i18n. Текст из админки экранируется — HTML в нём не исполняется. */
+  function buildDict(lang){
+    var t = function(k){ return esc(GP[k][lang]); };
+    var linkHtml = '';
+    var url = String(GP.cbLinkUrl || '').trim();
+    if(/^https?:\/\//i.test(url)){
+      linkHtml = ' <a href="' + esc(url) + '" target="_blank" rel="noopener">' +
+                 esc(url.replace(/^https?:\/\//i, '').replace(/\/$/, '')) + '</a>';
+    }
+    var nav = lang === 'ru' ? { 'game.backHome': 'На главную' } : { 'game.backHome': 'Back home' };
+    var d = {
+      'game.eyebrow': t('eyebrow'),
+      'game.title': t('titleMain') + ' <span class="i">' + t('titleAccent') + '</span>',
+      'game.sub': t('sub'),
+      'game.placeholderTitle': t('placeholderTitle'),
+      'game.placeholderText': t('placeholderText'),
+      'game.dl.eyebrow': t('dlEyebrow'),
+      'game.dl.title': t('dlTitle'),
+      'game.dl.button': t('dlButton'),
+      'game.cb.eyebrow': t('cbEyebrow'),
+      'game.cb.title': t('cbTitle'),
+      'game.cb.p1': t('cbP1'),
+      'game.cb.p2': t('cbP2') + linkHtml,
+      'game.cb.p3': t('cbP3'),
+      'game.cb.photoAlt': GP.cbPhotoAlt[lang],
+      'game.cb.pdfLabel': t('pdfLabel'),
+      'game.cb.pdfMeta': t('pdfMeta'),
+      'game.cb.pdfButton': t('pdfButton')
+    };
+    for(var k in nav) d[k] = nav[k];
+    return d;
+  }
+
+  var currentLang = 'ru';
+
+  function applyLang(lang){
+    currentLang = lang;
+    var dict = buildDict(lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      if(dict[key] !== undefined) el.innerHTML = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(el){
+      var key = el.getAttribute('data-i18n-alt');
+      if(dict[key] !== undefined) el.setAttribute('alt', dict[key]);
+    });
+    document.querySelectorAll('[data-lang-opt]').forEach(function(el){
+      el.classList.toggle('active', el.getAttribute('data-lang-opt') === lang);
+    });
+    var sw = document.getElementById('lang-toggle');
+    sw.setAttribute('data-lang', lang);                                // ползунок тумблера
+    sw.setAttribute('aria-checked', lang === 'en' ? 'true' : 'false');
+  }
+
+  document.getElementById('lang-toggle').addEventListener('click', function(){
+    applyLang(currentLang === 'ru' ? 'en' : 'ru');
+  });
+
+  applyLang('ru');
+
+  var API_BASE = (function(){
+    var meta = document.querySelector('meta[name="sirius-api-base"]');
+    return (meta && meta.getAttribute('content')) ? meta.getAttribute('content').replace(/\/+$/, '') : '';
+  })();
+
+  /* Тексты страницы, сохранённые в админке */
+  fetch(API_BASE + '/api/public/gamepage', { credentials: 'include' })
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(data){
+      if(!data || typeof data !== 'object') return;
+      Object.keys(GP).forEach(function(k){
+        if(k === 'cbLinkUrl'){ if(typeof data.cbLinkUrl === 'string') GP.cbLinkUrl = data.cbLinkUrl; return; }
+        if(data[k] && typeof data[k] === 'object'){
+          if(typeof data[k].ru === 'string') GP[k].ru = data[k].ru;
+          if(typeof data[k].en === 'string') GP[k].en = data[k].en;
+        }
+      });
+      applyLang(currentLang);
+    })
+    .catch(function(){ /* backend недоступен — остаются тексты по умолчанию */ });
+
+  /* Ссылка кнопки «Скачать» (Гиперссылки → gamedownload) */
+  fetch(API_BASE + '/api/public/links', { credentials: 'include' })
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(data){
+      if(data && data.gamedownload && /^https?:\/\//i.test(data.gamedownload)){
+        document.getElementById('game-download-btn').setAttribute('href', data.gamedownload);
+      }
+    })
+    .catch(function(){ /* кнопка останется с href="#" */ });
+
+})();
+</script>
+</body>
+</html>
